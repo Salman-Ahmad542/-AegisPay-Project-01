@@ -1,0 +1,73 @@
+
+services:
+  dev:
+    build:
+      context: ./backend
+    container_name: aegispy-dev
+    restart: unless-stopped
+    environment:
+      APP_ENV: dev
+      PORT: 3001
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: "Salman542"
+      DB_NAME: aegispay_dev
+    ports:
+      - "3001:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  testing:
+    build:
+      context: ./backend
+    container_name: aegispy-testing
+    restart: unless-stopped
+    environment:
+      APP_ENV: testing
+      PORT: 3001
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: "Salman542"
+      DB_NAME: aegispay_testing
+    ports:
+      - "3002:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  staging:
+    build:
+      context: ./backend
+    container_name: aegispy-staging
+    restart: unless-stopped
+    environment:
+      APP_ENV: staging
+      PORT: 3001
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: "Salman542"
+      DB_NAME: aegispay_staging
+    ports:
+      - "3003:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8
+    container_name: aegispy-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "Salman542"
+      MYSQL_DATABASE: aegispy
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pSalman542"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
